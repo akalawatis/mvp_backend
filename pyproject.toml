@@ -1,0 +1,24 @@
+[project]
+name = "mvp-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.162.7",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.5",
+]
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# extend-select soma estas regras às padrões (E e F) em vez de substituí-las
+extend-select = [
+    "I",     # ordenação de imports (isort)
+    "B",     # bugbear: bugs comuns
+    "UP",    # pyupgrade: sintaxe moderna de Python
+    "SIM",   # simplificações
+    "FAST",  # regras específicas de FastAPI (ex.: usar Annotated)
+]
