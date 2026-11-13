@@ -1,5 +1,5 @@
 .venv/
-_pycahce_/
+__pycahce__/
 .env
 *.db
 .ruff_cache/
