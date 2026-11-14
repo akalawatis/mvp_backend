@@ -154,6 +154,8 @@ sentry-sdk==2.75.0
     # via fastapi-cloud-cli
 shellingham==1.5.4
     # via typer
+sqlalchemy==2.1.8
+    # via mvp-backend
 starlette==1.10.0
     # via fastapi
 truststore==0.10.5 ; sys_platform != 'emscripten'
@@ -178,6 +180,7 @@ typing-extensions==4.16.0
     #   pydantic-extra-types
     #   pydantic-settings
     #   rich-toolkit
+    #   sqlalchemy
     #   starlette
     #   typing-inspection
 typing-inspection==0.4.5
