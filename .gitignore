@@ -1,5 +1,6 @@
 .venv/
-__pycahce__/
+__pycache__/
 .env
-*.db
+*.sqlite3
 .ruff_cache/
+database/
