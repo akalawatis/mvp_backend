@@ -12,15 +12,6 @@ from app.schemas.error import ErrorResponse
 router = APIRouter(prefix="/categories", tags=["categories"])
 
 
-@router.get("", response_model=list[CategoryRead], summary="Listar categorias")
-def list_categories(db: Annotated[Session, Depends(get_db)]):
-    """
-    Retorna uma lista de categorias.
-    """
-    categories = db.query(Category).order_by(Category.name).all()
-    return categories
-
-
 @router.post(
     "",
     response_model=CategoryRead,
@@ -46,3 +37,12 @@ def create_category(category: CategoryCreate, db: Annotated[Session, Depends(get
         ) from error
     db.refresh(new_category)
     return new_category
+
+
+@router.get("", response_model=list[CategoryRead], summary="Listar categorias")
+def list_categories(db: Annotated[Session, Depends(get_db)]):
+    """
+    Retorna uma lista de categorias.
+    """
+    categories = db.query(Category).order_by(Category.name).all()
+    return categories

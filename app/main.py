@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401
 from app.database import DB_DIR, Base, SessionLocal, engine
-from app.routers import category
+from app.routers import category, habit
 from app.seeds.seeds import populate_categories
 
 
@@ -19,15 +19,19 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="MVP Desenvolvimento FullStack - Backend",
-    description="API para o MVP Desenvolvimento FullStack",
+    title="MVP Desenvolvimento FullStack Basico - Backend",
+    description="API para o MVP Desenvolvimento FullStack Basico",
     version="0.1.0",
     lifespan=lifespan,
-    openapi_tags=[{"name": "categories", "description": "CRUD de categorias"}],
+    openapi_tags=[
+        {"name": "categories", "description": "CRUD de categorias"},
+        {"name": "habits", "description": "CRUD de hábitos"},
+    ],
 )
 
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(category.router)
+app.include_router(habit.router)
 
 
 @app.get(
