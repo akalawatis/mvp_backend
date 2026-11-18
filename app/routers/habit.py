@@ -75,7 +75,7 @@ def list_habits(
     responses={
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
-            "description": "Categoria não encontrada",
+            "description": "Hábito não encontrado",
         }
     },
     summary="Obter hábito por ID",
@@ -94,11 +94,14 @@ def get_habit(habit_id: str, db: Annotated[Session, Depends(get_db)]):
     responses={
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
-            "description": "Categoria não encontrada",
+            "description": "Hábito ou categoria não encontrados",
         },
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "model": ErrorResponse,
-            "description": "Parametros não enviados",
+            "description": (
+                "Dados inválidos ou regra da meta semanal violada: hábitos semanais exigem "
+                "weekly_goal e hábitos diários não podem ter weekly_goal"
+            ),
         },
     },
     summary="Atualizar hábito",
@@ -125,12 +128,12 @@ def update_habit(
     final_weekly_goal = data.get("weekly_goal", habit.weekly_goal)
     if final_frequency == "weekly" and final_weekly_goal is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Hábitos semanais exigem a meta semanal (weekly_goal)",
         )
     if final_frequency == "daily" and final_weekly_goal is not None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Hábitos diários não têm meta semanal (weekly_goal)",
         )
     for key, value in data.items():
@@ -147,7 +150,7 @@ def update_habit(
     responses={
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
-            "description": "Categoria não encontrada",
+            "description": "Hábito não encontrado",
         }
     },
     summary="Deletar hábito",
