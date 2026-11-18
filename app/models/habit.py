@@ -10,6 +10,7 @@ from app.models.enum import DifficultyEnum, FrequencyEnum
 
 if TYPE_CHECKING:
     from app.models.category import Category
+    from app.models.checkin import Checkin
 
 
 class Habit(Base):
@@ -26,3 +27,6 @@ class Habit(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     category: Mapped["Category"] = relationship("Category", back_populates="habits")
+    checkins: Mapped[list["Checkin"]] = relationship(
+        back_populates="habit", cascade="all, delete-orphan", passive_deletes=True
+    )

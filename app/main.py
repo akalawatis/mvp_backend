@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401
 from app.database import DB_DIR, Base, SessionLocal, engine
-from app.routers import category, habit
+from app.routers import category, checkin, habit
 from app.seeds.seeds import populate_categories
 
 
@@ -26,12 +26,14 @@ app = FastAPI(
     openapi_tags=[
         {"name": "categories", "description": "CRUD de categorias"},
         {"name": "habits", "description": "CRUD de hábitos"},
+        {"name": "checkins", "description": "CRUD de checkins"},
     ],
 )
 
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(category.router)
 app.include_router(habit.router)
+app.include_router(checkin.router)
 
 
 @app.get(
