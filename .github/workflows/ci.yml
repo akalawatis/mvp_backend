@@ -10,7 +10,7 @@ jobs:
         run: echo "TESTE GITHUB ACTIONS"
 
       - name: Clona repositorio
-        uses: action/checkout@v5
+        uses: actions/checkout@v5
 
       - name: Lista de arquivos
         run: ls -la
