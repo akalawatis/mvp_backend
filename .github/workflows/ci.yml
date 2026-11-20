@@ -12,5 +12,13 @@ jobs:
       - name: Clona repositorio
         uses: actions/checkout@v5
 
+      - name: Instala dependencias
+        uses: astral-sh/setup-uv@10.1.0
+        with:
+          enable-cache: true
+
+      - name: Verifica instalação
+        run: uv --version
+
       - name: Lista de arquivos
         run: ls -la
