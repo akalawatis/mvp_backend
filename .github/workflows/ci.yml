@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Instala dependencias
-        uses: astral-sh/setup-uv@10.1.0
+        uses: astral-sh/setup-uv@v10.1.0
         with:
           enable-cache: true
 
