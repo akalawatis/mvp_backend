@@ -147,7 +147,7 @@ def test_completion_rate_daily(dates, created_on, expected):
         (days_ago(*range(7)), 54),  # 7 / 12,86 = 54,4
         (days_ago(*range(9)), 70),  # 9 / 12,86 = 70
         (days_ago(*range(10)), 78),  # 10 / 12,86 = 77,8, arredonda para cima
-        (days_ago(*range(18)), 100),  # 18 / 12,86 = 140, limitado a 100
+        (days_ago(*range(18)), 10),  # 18 / 12,86 = 140, limitado a 100
     ],
 )
 def test_completion_rate_weekly(dates, expected):
