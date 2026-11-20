@@ -6,19 +6,20 @@ jobs:
   exemplo:
     runs-on: ubuntu-latest
     steps:
-      - name: Echo
-        run: echo "TESTE GITHUB ACTIONS"
 
       - name: Clona repositorio
         uses: actions/checkout@v5
 
-      - name: Instala dependencias
+      - name: Setup uv
         uses: astral-sh/setup-uv@v10.1.0
         with:
           enable-cache: true
 
-      - name: Verifica instalação
-        run: uv --version
+      - name: Instala dependencias
+        run: uv sync --locked
 
-      - name: Lista de arquivos
-        run: ls -la
+      - name: Linter
+        run: uv run ruff check .
+
+      - name: Testes Unitarios
+        run: uv run pytest
