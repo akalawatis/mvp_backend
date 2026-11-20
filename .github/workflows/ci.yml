@@ -1,0 +1,12 @@
+name: Aprendendo
+
+on: [push]
+
+jobs:
+  exemplo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo
+        run: echo "TESTE GITHUB ACTIONS"
+      - name: Lista de arquivos
+        run:  ls -la
