@@ -9,6 +9,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
 [tool.ruff]
@@ -23,3 +24,6 @@ extend-select = [
     "SIM",   # simplificações
     "FAST",  # regras específicas de FastAPI (ex.: usar Annotated)
 ]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
