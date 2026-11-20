@@ -1,9 +1,13 @@
-name: Aprendendo
+name: CI
 
-on: [push]
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
 
 jobs:
-  exemplo:
+  test:
     runs-on: ubuntu-latest
     steps:
 
