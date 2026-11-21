@@ -98,3 +98,14 @@ def completion_rate(
         rate = checkin_done / possible_days
     rate_rounded = round(rate * 100)
     return min(rate_rounded, 100)
+
+
+def checkins_this_week(checkin_dates: set[dt.date], reference_date: dt.date) -> int:
+    """Total de checkins na semana"""
+    current_week = week_start(reference_date)
+    total = 0
+
+    for day in checkin_dates:
+        if week_start(day) == current_week:
+            total += 1
+    return total
