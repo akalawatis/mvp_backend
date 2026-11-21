@@ -10,3 +10,9 @@ class DifficultyEnum(StrEnum):
 class FrequencyEnum(StrEnum):
     daily = "daily"
     weekly = "weekly"
+
+
+class XpSourceEnum(StrEnum):
+    checkin = "checkin"
+    streak_bonus = "streak_bonus"
+    achievement = "achievement"
