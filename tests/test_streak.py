@@ -4,6 +4,7 @@ import pytest
 
 from app.models.enum import FrequencyEnum
 from app.services.streak import (
+    checkins_this_week,
     completion_rate,
     daily_best_streak,
     daily_current_streak,
@@ -152,3 +153,19 @@ def test_completion_rate_daily(dates, created_on, expected):
 )
 def test_completion_rate_weekly(dates, expected):
     assert completion_rate(dates, FrequencyEnum.weekly, WEEKLY_GOAL, OLD_HABIT, REF) == expected
+
+
+# REF (18/11/2026) é uma quarta: a semana dele vai de segunda 16/11 (days_ago(2)) a domingo 22/11.
+@pytest.mark.parametrize(
+    ("dates", "expected"),
+    [
+        (set(), 0),  # sem check-ins
+        (days_ago(0), 1),  # só hoje
+        (days_ago(0, 1, 2), 3),  # segunda, terça e quarta
+        (days_ago(2) | {REF + dt.timedelta(days=4)}, 2),  # as duas pontas: segunda e domingo
+        (days_ago(3), 0),  # limite: domingo da semana passada não conta
+        (days_ago(*range(10)), 3),  # histórico longo: só os 3 dias desta semana contam
+    ],
+)
+def test_checkins_this_week(dates, expected):
+    assert checkins_this_week(dates, REF) == expected
