@@ -5,9 +5,19 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.category import Category
+from app.models.enum import FrequencyEnum
 from app.models.habit import Habit
 from app.schemas.error import ErrorResponse
-from app.schemas.habit import HabitCreate, HabitRead, HabitUpdate
+from app.schemas.habit import HabitCreate, HabitRead, HabitStats, HabitUpdate
+from app.services.streak import (
+    checkins_this_week,
+    completion_rate,
+    daily_best_streak,
+    daily_current_streak,
+    weekly_best_streak,
+    weekly_current_streak,
+)
+from app.utils.dates import to_local_date, today
 
 
 def get_habit_or_404(db: Session, habit_id: str) -> Habit:
@@ -86,6 +96,40 @@ def get_habit(habit_id: str, db: Annotated[Session, Depends(get_db)]):
     """
     habit = get_habit_or_404(db, habit_id)
     return habit
+
+
+@router.get(
+    "/{habit_id}/stats",
+    response_model=HabitStats,
+    summary="Listar estatisticas de um habito",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Habito não encontrado"}
+    },
+)
+def get_habit_stats(habit_id: str, db: Annotated[Session, Depends(get_db)]):
+    """Retorna as estatisticas de um habito"""
+    habit = get_habit_or_404(db, habit_id)
+    dates = {c.checkin_date for c in habit.checkins}
+    current_day = today()
+    created_on = to_local_date(habit.created_at)
+    done_today = current_day in dates
+    rate = completion_rate(dates, habit.frequency, habit.weekly_goal, created_on, current_day)
+    total_checkins_this_week = checkins_this_week(dates, current_day)
+    if habit.frequency == FrequencyEnum.weekly and habit.weekly_goal is not None:
+        current_streak = weekly_current_streak(dates, habit.weekly_goal, current_day)
+        best_streak = weekly_best_streak(dates, habit.weekly_goal)
+    else:
+        current_streak = daily_current_streak(dates, current_day)
+        best_streak = daily_best_streak(dates)
+    return HabitStats(
+        habit_id=habit.id,
+        frequency=habit.frequency,
+        current_streak=current_streak,
+        best_streak=best_streak,
+        completion_rate_30d=rate,
+        done_today=done_today,
+        checkins_this_week=total_checkins_this_week,
+    )
 
 
 @router.patch(
