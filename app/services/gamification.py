@@ -17,14 +17,11 @@ TITLES_BY_LEVEL = [
     (1, "Iniciante"),
 ]
 
-# Bônus de XP por marco de streak cruzado. Diário em dias, semanal em semanas.
-# Ex.: chegar a 7 dias seguidos rende +50; chegar a 2 semanas seguidas também.
 XP_BONUS_PER_FREQUENCY = {
     FrequencyEnum.daily: {7: 50, 30: 200, 100: 500},
     FrequencyEnum.weekly: {2: 50, 4: 200, 14: 500},
 }
 
-# Unidade do streak usada na descrição do bônus.
 STREAK_UNIT = {
     FrequencyEnum.daily: "dias seguidos",
     FrequencyEnum.weekly: "semanas seguidas",
@@ -107,7 +104,6 @@ def checkin_xp_gains(
     percent_multiplier = multiplier_percent(streak_after, frequency)
     gains = []
     checkin_xp_points = apply_multiplier(base_xp(difficulty), percent_multiplier)
-    # 110 → "1,1x", com conta inteira para não depender de float
     multiplier_text = f"{percent_multiplier // 100},{percent_multiplier % 100 // 10}x"
     checkin_xp = XpGain(
         source=XpSourceEnum.checkin,
