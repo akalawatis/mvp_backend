@@ -1,10 +1,15 @@
 import pytest
 
-from app.models.enum import DifficultyEnum
+from app.models.enum import DifficultyEnum, FrequencyEnum, XpSourceEnum
 from app.services.gamification import (
+    XpGain,
+    apply_multiplier,
     base_xp,
+    checkin_xp_gains,
+    crossed_milestones,
     level_from_xp,
     level_progress,
+    multiplier_percent,
     title_for_level,
     xp_to_reach_level,
 )
@@ -87,3 +92,104 @@ def test_title_for_level_invalid():
 )
 def test_level_progress(xp, expected):
     assert level_progress(xp) == expected
+
+
+@pytest.mark.parametrize(
+    ("streak", "frequency", "expected"),
+    [
+        (0, FrequencyEnum.daily, 100),
+        (6, FrequencyEnum.daily, 100),
+        (7, FrequencyEnum.daily, 110),
+        (13, FrequencyEnum.daily, 110),
+        (14, FrequencyEnum.daily, 120),
+        (35, FrequencyEnum.daily, 150),
+        (100, FrequencyEnum.daily, 150),
+        (0, FrequencyEnum.weekly, 100),
+        (1, FrequencyEnum.weekly, 110),
+        (5, FrequencyEnum.weekly, 150),
+        (10, FrequencyEnum.weekly, 150),
+    ],
+)
+def test_multiplier_percent(streak, frequency, expected):
+    assert multiplier_percent(streak, frequency) == expected
+
+
+@pytest.mark.parametrize(
+    ("base", "percent", "expected"),
+    [
+        (10, 100, 10),
+        (35, 110, 39),
+        (20, 130, 26),
+        (35, 150, 53),
+    ],
+)
+def test_apply_multiplier(base, percent, expected):
+    assert apply_multiplier(base, percent) == expected
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "frequency", "expected"),
+    [
+        (0, 1, FrequencyEnum.daily, []),
+        (6, 7, FrequencyEnum.daily, [7]),
+        (7, 8, FrequencyEnum.daily, []),
+        (3, 31, FrequencyEnum.daily, [7, 30]),
+        (3, 100, FrequencyEnum.daily, [7, 30, 100]),
+        (99, 100, FrequencyEnum.daily, [100]),
+        (0, 1, FrequencyEnum.weekly, []),
+        (1, 2, FrequencyEnum.weekly, [2]),
+        (2, 3, FrequencyEnum.weekly, []),
+        (1, 4, FrequencyEnum.weekly, [2, 4]),
+        (4, 4, FrequencyEnum.weekly, []),
+        (1, 14, FrequencyEnum.weekly, [2, 4, 14]),
+        (13, 14, FrequencyEnum.weekly, [14]),
+    ],
+)
+def test_crossed_milestones(before, after, frequency, expected):
+    assert crossed_milestones(before, after, frequency) == expected
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "frequency", "streak_before", "streak_after", "expected"),
+    [
+        (
+            DifficultyEnum.easy,
+            FrequencyEnum.daily,
+            0,
+            1,
+            [XpGain(XpSourceEnum.checkin, 10, "Check-in (1,0x)")],
+        ),
+        (
+            DifficultyEnum.easy,
+            FrequencyEnum.daily,
+            6,
+            7,
+            [
+                XpGain(XpSourceEnum.checkin, 11, "Check-in (1,1x)"),
+                XpGain(XpSourceEnum.streak_bonus, 50, "Marco de 7 dias seguidos"),
+            ],
+        ),
+        (
+            DifficultyEnum.hard,
+            FrequencyEnum.daily,
+            6,
+            7,
+            [
+                XpGain(XpSourceEnum.checkin, 39, "Check-in (1,1x)"),
+                XpGain(XpSourceEnum.streak_bonus, 50, "Marco de 7 dias seguidos"),
+            ],
+        ),
+        (
+            DifficultyEnum.medium,
+            FrequencyEnum.weekly,
+            3,
+            4,
+            [
+                XpGain(XpSourceEnum.checkin, 28, "Check-in (1,4x)"),
+                XpGain(XpSourceEnum.streak_bonus, 200, "Marco de 4 semanas seguidas"),
+            ],
+        ),
+    ],
+)
+def test_checkin_xp_gains(difficulty, frequency, streak_before, streak_after, expected):
+    assert checkin_xp_gains(difficulty, frequency, streak_before, streak_after) == expected
