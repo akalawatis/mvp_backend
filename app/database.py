@@ -12,7 +12,7 @@ engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False}, 
 
 
 @event.listens_for(engine, "connect")
-def enable_sqlite_foreign_keys(conn):
+def enable_sqlite_foreign_keys(conn, _connection_record):
     cursor = conn.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()

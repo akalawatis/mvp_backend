@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.category import Category
+from app.models.profile import Profile
 
 
 def populate_categories(db: Session) -> None:
@@ -15,4 +16,13 @@ def populate_categories(db: Session) -> None:
         Category(name="Finanças", color="#FF00FF"),
     ]
     db.add_all(categories)
+    db.commit()
+
+
+def populate_profile(db: Session) -> None:
+    count = db.query(Profile).count()
+    if count:
+        return
+    profile = Profile(name="Alex")
+    db.add(profile)
     db.commit()

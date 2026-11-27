@@ -9,6 +9,7 @@ from app.database import Base
 
 if TYPE_CHECKING:
     from app.models.habit import Habit
+    from app.models.xp_event import XpEvent
 
 
 class Checkin(Base):
@@ -22,3 +23,6 @@ class Checkin(Base):
     created_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
 
     habit: Mapped["Habit"] = relationship(back_populates="checkins")
+    xp_events: Mapped[list["XpEvent"]] = relationship(
+        back_populates="checkin", cascade="all, delete-orphan", passive_deletes=True
+    )
