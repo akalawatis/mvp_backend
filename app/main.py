@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401
 from app.database import DB_DIR, Base, SessionLocal, engine
 from app.routers import category, checkin, habit
-from app.seeds.seeds import populate_categories
+from app.seeds.seeds import populate_categories, populate_profile
 
 
 @asynccontextmanager
@@ -15,6 +15,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         populate_categories(db)
+        populate_profile(db)
     yield
 
 
