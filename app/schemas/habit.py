@@ -105,24 +105,25 @@ class HabitUpdate(BaseModel):
 
 
 class HabitStats(BaseModel):
-    habit_id: str = Field(description="ID do habito")
-    frequency: FrequencyEnum | None = Field(
-        default=None,
+    habit_id: str = Field(description="ID do hábito")
+    frequency: FrequencyEnum = Field(
         description="Frequência do hábito",
         examples=[FrequencyEnum.weekly, FrequencyEnum.daily],
     )
     current_streak: int = Field(
         ge=0,
-        description="Sequencia atual do habito. A unidade é dias no diário e semanas no semanal",
+        description="Sequência atual do hábito. A unidade é dias no diário e semanas no semanal",
     )
     best_streak: int = Field(
         ge=0,
-        description="Melhor sequencia executada do habito. A unidade é dias no diário e semanas no semanal",
+        description="Melhor sequência executada do hábito. A unidade é dias no diário e semanas no semanal",
     )
-    done_today: bool = Field(description="Verifica se atividade foi executada hoje")
+    done_today: bool = Field(description="Verifica se foi feito check-in do hábito hoje")
     completion_rate_30d: int = Field(
         ge=0,
         le=100,
-        description="Porcentagem completada de acordo com a meta estabelecida em 30 dias",
+        description="Porcentagem de cumprimento nos últimos 30 dias (ou desde a criação, se o hábito for mais novo)",
     )
-    checkins_this_week: int = Field(ge=0, le=7, description="Total de checkins feito numa semana")
+    checkins_this_week: int = Field(
+        ge=0, le=7, description="Total de check-ins feito na semana, de segunda a domingo"
+    )

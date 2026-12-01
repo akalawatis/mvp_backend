@@ -33,7 +33,8 @@ router = APIRouter(prefix="/habits/{habit_id}/checkins", tags=["checkins"])
             "model": ErrorResponse,
             "description": (
                 "Dados inválidos ou data fora das regras: não pode ser futura, nem de mais de "
-                "3 dias atrás, nem anterior à criação do hábito"
+                "3 dias atrás, nem anterior à criação do hábito;"
+                " ou hábito arquivado."
             ),
         },
     },
@@ -42,6 +43,8 @@ router = APIRouter(prefix="/habits/{habit_id}/checkins", tags=["checkins"])
 def create_checkin(habit_id: str, body: CheckinCreate, db: Annotated[Session, Depends(get_db)]):
     """
     Registra o check-in de um hábito. Usa o timezone BRT (UTC-3).
+    Caso não seja enviado o `checkin_date`, usa a data atual.
+    A resposta traz o XP ganho, o nível e se subiu de nível.
     """
     habit = get_habit_or_404(db, habit_id)
     if not habit.active:

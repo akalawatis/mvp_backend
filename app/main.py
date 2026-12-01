@@ -20,14 +20,19 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="MVP Desenvolvimento FullStack Basico - Backend",
-    description="API para o MVP Desenvolvimento FullStack Basico",
+    title="MVP Desenvolvimento FullStack Básico - Backend - Habits Tracker com gamificação",
+    description=(
+        "Checkins de hábitos com ganhos de XP, níveis e títulos. Usuário faz os checkins e ganha XP"
+    ),
     version="0.1.0",
     lifespan=lifespan,
     openapi_tags=[
-        {"name": "categories", "description": "CRUD de categorias"},
-        {"name": "habits", "description": "CRUD de hábitos"},
-        {"name": "checkins", "description": "CRUD de checkins"},
+        {"name": "categories", "description": "Registro e gerenciamento de categorias de hábitos"},
+        {"name": "habits", "description": "Registro e gerenciamento de hábitos do usuário"},
+        {
+            "name": "checkins",
+            "description": "Registro de check-ins de hábitos e ganhos de XP associados",
+        },
         {"name": "profile", "description": "Perfil do usuário: XP, nível e título"},
     ],
 )

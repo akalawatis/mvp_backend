@@ -100,13 +100,13 @@ def get_habit(habit_id: str, db: Annotated[Session, Depends(get_db)]):
 @router.get(
     "/{habit_id}/stats",
     response_model=HabitStats,
-    summary="Listar estatisticas de um habito",
+    summary="Obter estatísticas do hábito",
     responses={
-        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Habito não encontrado"}
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Hábito não encontrado"}
     },
 )
 def get_habit_stats(habit_id: str, db: Annotated[Session, Depends(get_db)]):
-    """Retorna as estatisticas de um habito"""
+    """Retorna as estatísticas de um hábito"""
     habit = get_habit_or_404(db, habit_id)
     dates = {c.checkin_date for c in habit.checkins}
     current_day = today()
