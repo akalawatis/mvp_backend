@@ -9,9 +9,10 @@ from app.database import get_db
 from app.models.checkin import Checkin
 from app.models.xp_event import XpEvent
 from app.routers.habit import get_habit_or_404
+from app.routers.profile import get_total_xp
 from app.schemas.checkin import CheckinCreate, CheckinRead, CheckinWithXpRead, XpGainRead
 from app.schemas.error import ErrorResponse
-from app.services.gamification import checkin_xp_gains
+from app.services.gamification import checkin_xp_gains, level_from_xp
 from app.services.streak import current_streak
 from app.utils.dates import to_local_date, today, validate_checkin_date
 
@@ -40,8 +41,7 @@ router = APIRouter(prefix="/habits/{habit_id}/checkins", tags=["checkins"])
 )
 def create_checkin(habit_id: str, body: CheckinCreate, db: Annotated[Session, Depends(get_db)]):
     """
-    Registra o check-in de um hábito. Se `checkin_date` não for enviada, usa a data de hoje
-    (horário de Brasília).
+    Registra o check-in de um hábito. Usa o timezone BRT (UTC-3).
     """
     habit = get_habit_or_404(db, habit_id)
     if not habit.active:
@@ -63,8 +63,12 @@ def create_checkin(habit_id: str, body: CheckinCreate, db: Annotated[Session, De
         dates | {checkin_date}, habit.frequency, habit.weekly_goal, current_date
     )
     gains = checkin_xp_gains(habit.difficulty, habit.frequency, streak_before, streak_after)
-
+    xp_before = get_total_xp(db)
+    xp_earned = sum(gain.points for gain in gains)
+    xp_after = xp_before + xp_earned
     checkin = Checkin(habit_id=habit.id, checkin_date=checkin_date, observation=body.observation)
+    level_before = level_from_xp(xp_before)
+    level_after = level_from_xp(xp_after)
     for gain in gains:
         checkin.xp_events.append(
             XpEvent(source=gain.source, points=gain.points, description=gain.description)
@@ -79,10 +83,13 @@ def create_checkin(habit_id: str, body: CheckinCreate, db: Annotated[Session, De
             detail="Já existe check-in para este hábito nesta data",
         ) from error
     db.refresh(checkin)
+
     return CheckinWithXpRead(
         checkin=CheckinRead.model_validate(checkin),
         xp_gains=[XpGainRead.model_validate(gain) for gain in gains],
-        xp_earned=sum(gain.points for gain in gains),
+        xp_earned=xp_earned,
+        level=level_after,
+        level_up=level_after > level_before,
     )
 
 

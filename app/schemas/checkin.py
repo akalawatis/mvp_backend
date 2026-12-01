@@ -50,3 +50,7 @@ class CheckinWithXpRead(BaseModel):
         description="Informações sobre o ganho de XP associado ao check-in"
     )
     xp_earned: int = Field(description="Quantidade total de XP ganho com o check-in do hábito")
+    level: int = Field(description="Nível do usuário após o check-in do hábito")
+    level_up: bool = Field(
+        description="Indica se o usuário subiu de nível após o check-in do hábito"
+    )
