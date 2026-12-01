@@ -17,4 +17,6 @@ class ProfileRead(BaseModel):
     level: int = Field(ge=1, description="Nível do usuário")
     title: str = Field(description="Título do usuário")
     xp_in_level: int = Field(ge=0, description="Quantidade de XP do usuário no nível atual")
-    xp_to_next_level: int = Field(ge=0, description="Xp necessaria para passar de nível")
+    xp_to_next_level: int = Field(
+        ge=0, description="XP que ainda falta para alcançar o próximo nível"
+    )
