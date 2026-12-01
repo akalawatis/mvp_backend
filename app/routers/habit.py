@@ -12,10 +12,9 @@ from app.schemas.habit import HabitCreate, HabitRead, HabitStats, HabitUpdate
 from app.services.streak import (
     checkins_this_week,
     completion_rate,
+    current_streak,
     daily_best_streak,
-    daily_current_streak,
     weekly_best_streak,
-    weekly_current_streak,
 )
 from app.utils.dates import to_local_date, today
 
@@ -116,15 +115,15 @@ def get_habit_stats(habit_id: str, db: Annotated[Session, Depends(get_db)]):
     rate = completion_rate(dates, habit.frequency, habit.weekly_goal, created_on, current_day)
     total_checkins_this_week = checkins_this_week(dates, current_day)
     if habit.frequency == FrequencyEnum.weekly and habit.weekly_goal is not None:
-        current_streak = weekly_current_streak(dates, habit.weekly_goal, current_day)
+        current = current_streak(dates, habit.frequency, habit.weekly_goal, current_day)
         best_streak = weekly_best_streak(dates, habit.weekly_goal)
     else:
-        current_streak = daily_current_streak(dates, current_day)
+        current = current_streak(dates, habit.frequency, habit.weekly_goal, current_day)
         best_streak = daily_best_streak(dates)
     return HabitStats(
         habit_id=habit.id,
         frequency=habit.frequency,
-        current_streak=current_streak,
+        current_streak=current,
         best_streak=best_streak,
         completion_rate_30d=rate,
         done_today=done_today,

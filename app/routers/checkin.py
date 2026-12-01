@@ -7,9 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.checkin import Checkin
+from app.models.xp_event import XpEvent
 from app.routers.habit import get_habit_or_404
-from app.schemas.checkin import CheckinCreate, CheckinRead
+from app.schemas.checkin import CheckinCreate, CheckinRead, CheckinWithXpRead, XpGainRead
 from app.schemas.error import ErrorResponse
+from app.services.gamification import checkin_xp_gains
+from app.services.streak import current_streak
 from app.utils.dates import to_local_date, today, validate_checkin_date
 
 router = APIRouter(prefix="/habits/{habit_id}/checkins", tags=["checkins"])
@@ -17,7 +20,7 @@ router = APIRouter(prefix="/habits/{habit_id}/checkins", tags=["checkins"])
 
 @router.post(
     "",
-    response_model=CheckinRead,
+    response_model=CheckinWithXpRead,
     status_code=status.HTTP_201_CREATED,
     responses={
         status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Hábito não encontrado"},
@@ -54,8 +57,18 @@ def create_checkin(habit_id: str, body: CheckinCreate, db: Annotated[Session, De
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)
         ) from error
+    dates = {checkin.checkin_date for checkin in habit.checkins}
+    streak_before = current_streak(dates, habit.frequency, habit.weekly_goal, current_date)
+    streak_after = current_streak(
+        dates | {checkin_date}, habit.frequency, habit.weekly_goal, current_date
+    )
+    gains = checkin_xp_gains(habit.difficulty, habit.frequency, streak_before, streak_after)
 
     checkin = Checkin(habit_id=habit.id, checkin_date=checkin_date, observation=body.observation)
+    for gain in gains:
+        checkin.xp_events.append(
+            XpEvent(source=gain.source, points=gain.points, description=gain.description)
+        )
     db.add(checkin)
     try:
         db.commit()
@@ -66,7 +79,11 @@ def create_checkin(habit_id: str, body: CheckinCreate, db: Annotated[Session, De
             detail="Já existe check-in para este hábito nesta data",
         ) from error
     db.refresh(checkin)
-    return checkin
+    return CheckinWithXpRead(
+        checkin=CheckinRead.model_validate(checkin),
+        xp_gains=[XpGainRead.model_validate(gain) for gain in gains],
+        xp_earned=sum(gain.points for gain in gains),
+    )
 
 
 @router.get(

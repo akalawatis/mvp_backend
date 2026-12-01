@@ -109,3 +109,18 @@ def checkins_this_week(checkin_dates: set[dt.date], reference_date: dt.date) -> 
         if week_start(day) == current_week:
             total += 1
     return total
+
+
+def current_streak(
+    checkin_dates: set[dt.date],
+    frequency: FrequencyEnum,
+    weekly_goal: int | None,
+    reference_date: dt.date,
+) -> int:
+    """Dias ou semanas seguidos com check-in terminando em reference_date ou no dia anterior"""
+    if frequency == FrequencyEnum.daily:
+        return daily_current_streak(checkin_dates, reference_date)
+    elif frequency == FrequencyEnum.weekly and weekly_goal is not None:
+        return weekly_current_streak(checkin_dates, weekly_goal, reference_date)
+    else:
+        raise ValueError("Invalid frequency or missing weekly goal")

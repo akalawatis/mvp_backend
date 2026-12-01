@@ -2,6 +2,8 @@ import datetime as dt
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.models.enum import XpSourceEnum
+
 
 class CheckinCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -32,3 +34,19 @@ class CheckinRead(BaseModel):
     checkin_date: dt.date = Field(description="Data em que o check-in do hábito foi feito")
     observation: str | None = Field(description="Informação adicional sobre o check-in")
     created_at: dt.datetime = Field(description="Data de criação do check-in")
+
+
+class XpGainRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    source: XpSourceEnum = Field(description="Fonte do ganho de XP")
+    points: int = Field(description="Quantidade de XP ganho")
+    description: str = Field(description="Descrição do ganho de XP")
+
+
+class CheckinWithXpRead(BaseModel):
+    checkin: CheckinRead = Field(description="Informações sobre o check-in do hábito")
+    xp_gains: list[XpGainRead] = Field(
+        description="Informações sobre o ganho de XP associado ao check-in"
+    )
+    xp_earned: int = Field(description="Quantidade total de XP ganho com o check-in do hábito")
