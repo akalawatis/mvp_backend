@@ -6,6 +6,7 @@ from app.models.enum import FrequencyEnum
 from app.services.streak import (
     checkins_this_week,
     completion_rate,
+    current_streak,
     daily_best_streak,
     daily_current_streak,
     week_start,
@@ -169,3 +170,16 @@ def test_completion_rate_weekly(dates, expected):
 )
 def test_checkins_this_week(dates, expected):
     assert checkins_this_week(dates, REF) == expected
+
+
+@pytest.mark.parametrize(
+    ("dates", "frequency", "weekly_goal", "expected"),
+    [
+        (set(), FrequencyEnum.daily, None, 0),  # sem check-ins
+        (days_ago(0, 1, 2), FrequencyEnum.daily, None, 3),  # sequência diária
+        (days_ago(0, 1, 2), FrequencyEnum.weekly, 3, 1),  # sequência semanal
+        (days_ago(0, 1, 2, 3, 4, 5), FrequencyEnum.weekly, 3, 2),  # duas semanas seg
+    ],
+)
+def test_current_streak(dates, frequency, weekly_goal, expected):
+    assert current_streak(dates, frequency, weekly_goal, REF) == expected
