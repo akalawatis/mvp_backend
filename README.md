@@ -71,6 +71,9 @@ Para cada faixa de nível criei um conceito de título para o usuário.
 
 **Pré-requisito:** Python 3.12 ou superior (desenvolvido no 3.15, testado também no 3.12).
 
+As dependências estão no `pyproject.toml` (usado pelo uv) e no `requirements.txt` (usado pelo pip).
+As duas listas têm as mesmas versões.
+
 ### Opção A — com uv (recomendado)
 
 ```bash
