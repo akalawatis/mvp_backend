@@ -145,3 +145,7 @@ uv run ruff check .
 ```
 
 O CI (GitHub Actions) roda o Ruff e os testes a cada pull request para a `master`.
+
+## Frontend
+
+A interface que consome esta API está no repositório [mvp_frontend](https://github.com/akalawatis/mvp_frontend). Com a API rodando em http://127.0.0.1:8000, basta abrir o `index.html` do front no navegador.
