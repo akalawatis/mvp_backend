@@ -46,8 +46,8 @@ app.include_router(profile.router)
 
 @app.get(
     "/",
-    summary="Rota de teste",
-    description="Rota de teste para verificar se a API está funcionando",
+    summary="Health Check",
+    description="Rota para verificar se a API está funcionando",
 )
 def root() -> dict[str, str]:
     return {"message": "API funcionando!"}
